@@ -1,9 +1,9 @@
 name: Refresh dashboard
 
 on:
-  workflow_dispatch:        # the "Run workflow" button (what the dashboard's Update link opens)
+  workflow_dispatch:        # the "Run workflow" button (what the dashboard's owner link opens)
   schedule:
-    - cron: "7 */6 * * *"   # backup: every 6 hours
+    - cron: "7 * * * *"     # every hour
   push:
     branches: [main]
 
@@ -19,9 +19,6 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -40,6 +37,16 @@ jobs:
           git diff --cached --quiet || git commit -m "Refresh numbers from Meta [skip ci]"
           git push
 
+  deploy:
+    needs: refresh
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
