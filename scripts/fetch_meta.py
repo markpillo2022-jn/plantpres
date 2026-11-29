@@ -113,13 +113,25 @@ def main():
             ph["days"] = [{"date": k, **v} for k, v in sorted(per.items())]
         phases[key] = ph
 
+    adsets = [{
+        "id": r["id"], "name": r["name"],
+        "status": r.get("effective_status") or r.get("status"),
+        "daily_budget": round(int(r.get("daily_budget") or 0) / 100, 2),
+    } for r in get(f"{cfg['phases']['p3']['campaign_id']}/adsets",
+                   {"fields": "id,name,status,effective_status,daily_budget", "limit": "50"})]
+
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     data = {
-        "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "updated_at": now,
         "source": "Meta Marketing API",
         "config": {k: cfg[k] for k in ("timezone", "month", "month_budget", "sale_daily_budget", "sale_start", "sale_end")},
         "daily": days,
         "bfcm_spend": round(bfcm, 2),
         "phases": phases,
+        "adsets": adsets,
+        "adsets_checked_at": now,
+        "adset_notes": cfg.get("adset_notes", {}),
+        "budget_change_note": cfg.get("budget_change_note", ""),
     }
     with open(os.path.join(ROOT, "data.json"), "w") as f:
         json.dump(data, f, indent=1)
