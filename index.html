@@ -48,6 +48,8 @@ a{color:var(--accent);text-underline-offset:2px}
 .refresh button:disabled{opacity:.6;cursor:wait}
 .refresh button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ownerlink{font-size:.85rem;font-weight:600}
+.btn2{font:600 .88rem var(--body);color:var(--fg);border:1px solid var(--fg);border-radius:99px;padding:6px 15px;text-decoration:none;white-space:nowrap}
+.btn2:hover{background:var(--accent-soft)}
 .budget{display:flex;flex-direction:column;gap:16px}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 @media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -127,6 +129,7 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
       <div class="refresh">
         <span id="updated" class="note" aria-live="polite">Loading…</span>
         <button id="refreshBtn" type="button">Refresh</button>
+        <a class="btn2" href="https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=522572122165502" target="_blank" rel="noopener">Go to ad account ↗</a>
         <a id="ownerLink" class="ownerlink" hidden target="_blank" rel="noopener">Pull new numbers from Meta ↗</a>
       </div>
     </div>
@@ -195,15 +198,7 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
           <div class="meta">First month for $27.52 · code GOODMOOD20 · ads go straight to the product page with the code and subscription applied</div>
         </header>
         <div class="stats" data-stats="purchase"></div>
-        <table class="mini">
-          <thead><tr><th>Audience, per day</th><th>Fri–Mon</th></tr></thead>
-          <tbody>
-            <tr><td>Broad US 21-65</td><td>$58.75</td></tr>
-            <tr><td>Natural foods shoppers</td><td>$58.75</td></tr>
-            <tr><td>Coffee &amp; tea drinkers</td><td>$58.75</td></tr>
-            <tr><td>Warm: site visitors, followers, signup list</td><td>$58.75</td></tr>
-          </tbody>
-        </table>
+        <div id="adsets" class="daylist"></div>
         <div class="funnel" data-funnel="purchase"></div>
         <div id="p3days" class="daylist"></div>
         <p>These ads are built to get <strong>sales</strong>, so purchases are the main number here. They stop Mon Nov 30 at 11:59 PM ET.</p>
@@ -272,9 +267,11 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
     var bfcm=D.bfcm_spend, evergreen=Math.max(0,spent-bfcm);
     var P=D.phases;
     // planned spend for remaining sale days
+    var AS=D.adsets||[], live=AS.filter(function(a){return a.status==='ACTIVE'});
+    var dayBudget=live.length?live.reduce(function(s,a){return s+a.daily_budget},0):C.sale_daily_budget;
     var plan={}, d=C.sale_start, planTotal=0;
     while(d<=C.sale_end){
-      if(d>=today){var p=C.sale_daily_budget-(d===today?(byDay[d]||0):0); p=Math.max(0,p); plan[d]=p; planTotal+=p;}
+      if(d>=today){var p=dayBudget-(d===today?(byDay[d]||0):0); p=Math.max(0,p); plan[d]=p; planTotal+=p;}
       d=addDays(d,1);
     }
     var left=budget-spent, projected=spent+planTotal, unassigned=Math.max(0,budget-projected);
@@ -284,7 +281,7 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
     $('updated').textContent='Updated '+fmtTime(D.updated_at,tz)+' · '+ago(D.updated_at);
 
     $('lead').innerHTML='As of '+fmtTime(D.updated_at,tz)+'. We\'ve used <strong>'+money(spent)+'</strong> of the <strong>'+money(budget)+'</strong> November budget, so <strong>'+money(left)+'</strong> is left. '+
-      (saleOver?'The 20% flash sale (GOODMOOD20) ended <strong>Mon Nov 30, 11:59 PM ET</strong>.':'The 20% flash sale (GOODMOOD20) runs through <strong>Mon Nov 30, 11:59 PM ET</strong> at <strong>'+money(C.sale_daily_budget)+'/day</strong>.');
+      (saleOver?'The 20% flash sale (GOODMOOD20) ended <strong>Mon Nov 30, 11:59 PM ET</strong>.':'The 20% flash sale (GOODMOOD20) runs through <strong>Mon Nov 30, 11:59 PM ET</strong> at <strong>'+money(dayBudget)+'/day</strong>.');
 
     $('tiles').innerHTML=
       tile('Spent in November',money(spent),Math.round(spent/budget*100)+'% of '+money(budget))+
@@ -332,10 +329,22 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
       var fin=r.date<today;
       return '<p><strong>'+nice(r.date)+(fin?' final':' so far')+':</strong> '+m2(r.spend)+' spent, '+r.link_click+' link clicks, '+r.view_content+' product views, '+r.add_to_cart+' add to carts, '+r.checkout+' checkouts started, '+(r.purchase?r.purchase+' purchases':'no purchases tracked by Meta')+'.</p>'}).join('');
 
+    // flash sale ad sets: budget now vs Fri-Sat, with the reason for each
+    var N=D.adset_notes||{}, BEFORE=58.75;
+    var sorted=AS.slice().sort(function(a,b){return (b.status==='ACTIVE')-(a.status==='ACTIVE')||b.daily_budget-a.daily_budget});
+    $('adsets').innerHTML=AS.length?(
+      '<table class="mini"><thead><tr><th>Ad set</th><th>Fri–Sat</th><th>Now</th></tr></thead><tbody>'+
+      sorted.map(function(a){var n=N[a.id]||{};return '<tr><td>'+(n.label||a.name)+'</td><td>'+m2(BEFORE)+'</td><td><strong>'+(a.status==='ACTIVE'?m2(a.daily_budget):'Paused')+'</strong></td></tr>'}).join('')+
+      '<tr><td><strong>Total</strong></td><td>'+m2(BEFORE*AS.length)+'</td><td><strong>'+m2(dayBudget)+'</strong></td></tr></tbody></table>'+
+      (D.budget_change_note?'<p>'+D.budget_change_note+'</p>':'')+
+      sorted.map(function(a){var n=N[a.id];return n&&n.why?'<p><strong>'+n.label+':</strong> '+n.why+'</p>':''}).join('')+
+      (D.adsets_checked_at?'<p class="note" style="margin:0">Budgets read from Meta '+fmtTime(D.adsets_checked_at,tz)+'.</p>':'')
+    ):'';
+
     // remaining table
     var run=spent, rows='';
     Object.keys(plan).sort().forEach(function(dd){run+=plan[dd];
-      rows+='<tr'+(dd===C.sale_end?' class="peak"':'')+'><td>'+nice(dd)+(dd===today?' · today':'')+(dd==='2026-11-30'?' · Cyber Monday':'')+'</td><td style="text-align:left">20% flash sale'+(dd===C.sale_end?', last day':'')+'</td><td>'+money(plan[dd])+'</td><td>'+money(run)+'</td></tr>'});
+      rows+='<tr'+(dd===C.sale_end?' class="peak"':'')+'><td>'+nice(dd)+(dd===today?' · today':'')+(dd==='2026-11-30'?' · Cyber Monday':'')+'</td><td style="text-align:left">20% flash sale'+(dd===C.sale_end?', last day':'')+(live.length?' · '+live.map(function(a){var n=N[a.id]||{};return (n.label||a.name).split(':')[0]+' '+money(a.daily_budget)}).join(' + '):'')+'</td><td>'+money(plan[dd])+'</td><td>'+money(run)+'</td></tr>'});
     $('remaining').innerHTML=rows||'<tr><td colspan="4">No more spend planned. The sale has ended.</td></tr>';
     var diff=budget-projected;
     $('planCard').innerHTML='<strong>Does the plan use the full '+money(budget)+'?</strong> '+money(spent)+' spent + '+money(planTotal)+' still budgeted through Nov 30 = <strong>about '+money(projected)+'</strong>, '+(Math.abs(diff)<5?'right on budget':(diff>0?'about '+money(diff)+' under':'about '+money(-diff)+' over'))+'. Meta can spend a bit over or under on any one day.';
