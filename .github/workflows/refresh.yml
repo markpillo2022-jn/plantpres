@@ -1,0 +1,48 @@
+name: Refresh dashboard
+
+on:
+  workflow_dispatch:        # the "Run workflow" button (what the dashboard's Update link opens)
+  schedule:
+    - cron: "7 */6 * * *"   # backup: every 6 hours
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pull fresh numbers from Meta
+        if: github.event_name != 'push'
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+        run: python3 scripts/fetch_meta.py
+
+      - name: Save the new numbers
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "dashboard-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git diff --cached --quiet || git commit -m "Refresh numbers from Meta [skip ci]"
+          git push
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v4
