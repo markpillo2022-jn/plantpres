@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Plant Press BFCM Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Figtree:wght@400;500;600;700&family=Poppins:wght@700&display=swap">
+<style>
+:root{
+  --bg:#FFF9EF; --surface:#ffffff; --fg:#13381A; --muted:#55685a; --line:#e8e1d2; --grid:#efe9dc;
+  --accent:#F45700; --accent-soft:#fde6d6;
+  --ok:#2c6b37; --ok-bg:#e6f7c4; --warn:#7a5a00; --warn-bg:#ffeeb0; --bad:#b4361d; --bad-bg:#fde1d8; --wait:#3d469a; --wait-bg:#e3e6ff;
+  --s1:#3d7a45; --s2:#6f78e0; --s3:#F45700; --empty:#f1ece1;
+  --display:"Instrument Serif",Georgia,serif; --body:"Figtree",system-ui,sans-serif; --eyebrow:"Poppins",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1a12; --surface:#16241a; --fg:#f3eedf; --muted:#a9b5aa; --line:#2b3c2f; --grid:#223227;
+  --accent:#ff8a4a; --accent-soft:#3a2617;
+  --ok:#b9e57a; --ok-bg:#223619; --warn:#f2cf5b; --warn-bg:#3a3115; --bad:#f39a83; --bad-bg:#3e221b; --wait:#b9c0ff; --wait-bg:#262a4a;
+  --s1:#4f9a5c; --s2:#7079e6; --s3:#e0601c; --empty:#1f3024; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1a12; --surface:#16241a; --fg:#f3eedf; --muted:#a9b5aa; --line:#2b3c2f; --grid:#223227;
+  --accent:#ff8a4a; --accent-soft:#3a2617;
+  --ok:#b9e57a; --ok-bg:#223619; --warn:#f2cf5b; --warn-bg:#3a3115; --bad:#f39a83; --bad-bg:#3e221b; --wait:#b9c0ff; --wait-bg:#262a4a;
+  --s1:#4f9a5c; --s2:#7079e6; --s3:#e0601c; --empty:#1f3024; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.5;font-size:15px}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 16px 48px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0}
+h1{font-size:2.5rem;line-height:1.1;margin-top:4px}
+h1 em,h2 em,h3 em{font-style:italic}
+h2{font-size:1.6rem;line-height:1.15}
+h3{font-size:1.4rem}
+.sub{color:var(--muted);margin:6px 0 0;max-width:80ch}
+.sub strong{color:var(--fg)}
+a{color:var(--accent);text-underline-offset:2px}
+.label{font-family:var(--eyebrow);font-size:.68rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.note{color:var(--muted);font-size:.86rem;margin:6px 0 0}
+.num{font-variant-numeric:tabular-nums}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap}
+.refresh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.refresh .note{margin:0}
+.refresh button{font:600 .88rem var(--body);background:var(--fg);color:var(--bg);border:0;border-radius:99px;padding:7px 16px;cursor:pointer}
+.refresh button:disabled{opacity:.6;cursor:wait}
+.refresh button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ownerlink{font-size:.85rem;font-weight:600}
+.budget{display:flex;flex-direction:column;gap:16px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.tile .v{font-family:var(--display);font-size:2.2rem;line-height:1.05;font-variant-numeric:tabular-nums}
+.tile .d{font-size:.84rem;color:var(--muted)}
+.tile.hl{border-color:var(--accent)}
+.tile.hl .v{color:var(--accent)}
+.meter{display:flex;height:34px;gap:2px;border-radius:6px;overflow:hidden}
+.seg{height:100%;min-width:2px}
+.seg.planned{background:repeating-linear-gradient(45deg,var(--s3) 0 3px,transparent 3px 8px);opacity:.75;outline:1px solid var(--s3);outline-offset:-1px}
+.seg.left{background:var(--empty)}
+.keys{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.85rem;color:var(--muted)}
+.key{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.sw.planned{background:repeating-linear-gradient(45deg,var(--s3) 0 2px,transparent 2px 5px);outline:1px solid var(--s3);outline-offset:-1px}
+.key b{color:var(--fg);font-weight:600}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:var(--body);font-size:11px;fill:var(--muted)}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.82rem;box-shadow:0 4px 16px rgba(0,0,0,.12);white-space:nowrap;opacity:0;transition:opacity .1s;z-index:2}
+.tip b{display:block;font-weight:600}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.phases{grid-template-columns:1fr}}
+.phase{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;border-top:4px solid var(--s3)}
+.phase header{display:flex;flex-direction:column;gap:2px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.phase .meta{font-size:.85rem;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat .v{font-family:var(--display);font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat .d{font-size:.78rem;color:var(--muted)}
+@media (max-width:520px){.card .stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+.mini{width:100%;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums}
+.mini th,.mini td{padding:5px 0;border-bottom:1px solid var(--line);text-align:right}
+.mini th:first-child,.mini td:first-child{text-align:left}
+.mini th{font-family:var(--eyebrow);font-size:.62rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.mini tr:last-child td{border-bottom:0}
+.phase p,.daylist p{margin:0;font-size:.88rem;color:var(--muted)}
+.phase p strong{color:var(--fg)}
+.daylist{display:flex;flex-direction:column;gap:6px}
+.timeline{overflow-x:auto}
+.tl{display:grid;grid-template-columns:repeat(12,minmax(66px,1fr));min-width:820px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.day{padding:8px 4px;border-right:1px solid var(--line);font-size:.75rem;text-align:center;color:var(--muted);line-height:1.3}
+.day:nth-child(12){border-right:0}
+.day b{display:block;font-family:var(--display);font-weight:400;font-size:1.35rem;color:var(--fg)}
+.day.today{background:var(--accent-soft)}
+.day.today b,.day.kd b{color:var(--accent)}
+.bar{grid-row:2;padding:6px 8px;font-size:.78rem;font-weight:600;border-top:1px solid var(--line)}
+.b0{grid-column:1/3;color:var(--muted);font-weight:500}
+.b1{grid-column:3/5;background:var(--accent-soft);color:var(--accent)}
+.b2{grid-column:5/9;background:var(--wait-bg);color:var(--wait)}
+.b3{grid-column:9/13;background:var(--ok-bg);color:var(--ok)}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table.big{border-collapse:collapse;width:100%;min-width:620px;font-size:.88rem;font-variant-numeric:tabular-nums}
+table.big th,table.big td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line)}
+table.big th:first-child,table.big td:first-child{text-align:left}
+table.big th{font-family:var(--eyebrow);font-size:.64rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+table.big tbody tr:last-child td{border-bottom:0}
+table.big tr.peak td{background:var(--accent-soft)}
+.funnel{display:flex;flex-direction:column;gap:6px}
+.frow{display:grid;grid-template-columns:118px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:.84rem}
+.frow .fl{color:var(--muted)}
+.frow .ft{height:14px;border-radius:0 4px 4px 0;background:var(--s3);min-width:2px}
+.frow .fv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.frow.zero .ft{background:var(--line)}
+.frow.zero .fv{color:var(--muted)}
+.explain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.explain{grid-template-columns:1fr}}
+.explain p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="topbar">
+      <div class="label">Plant Press · Meta ads · Black Friday 2026</div>
+      <div class="refresh">
+        <span id="updated" class="note" aria-live="polite">Loading…</span>
+        <button id="refreshBtn" type="button">Refresh</button>
+        <a id="ownerLink" class="ownerlink" hidden target="_blank" rel="noopener">Pull new numbers from Meta ↗</a>
+      </div>
+    </div>
+    <h1>BFCM 2026: <em>results so far and the plan to finish</em></h1>
+    <p class="sub" id="lead"></p>
+  </div>
+
+  <section class="budget" aria-label="November budget">
+    <div class="tiles" id="tiles"></div>
+    <div class="card">
+      <div class="label" style="margin-bottom:10px" id="meterLabel">Where the budget goes</div>
+      <div class="meter" id="meter" role="img"></div>
+      <div class="keys" style="margin-top:12px" id="meterKeys"></div>
+    </div>
+  </section>
+
+  <section class="timeline" aria-label="Timeline">
+    <div class="tl" id="tl"></div>
+  </section>
+
+  <section class="card">
+    <div class="label">Daily spend, November</div>
+    <h2 style="margin:2px 0 6px">Spend so far, <em>and the plan to finish</em></h2>
+    <div class="keys" style="margin-bottom:8px">
+      <span class="key"><span class="sw" style="background:var(--s1)"></span>Spent</span>
+      <span class="key"><span class="sw planned"></span>Planned</span>
+    </div>
+    <div class="chart" id="daily"><div class="tip" id="tip"></div></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:12px">
+    <div>
+      <div class="label">Results by phase</div>
+      <h2>Signups, carts, checkouts <em>and sales</em></h2>
+      <p class="sub">The signup ads are built to get email and SMS signups, but Meta still tracks what those same people do on the store afterwards. Each funnel counts people who clicked or viewed an ad and then added to cart, started checkout or bought.</p>
+    </div>
+    <div class="phases">
+      <article class="phase" id="p1">
+        <header>
+          <div class="label" data-status>Phase 1 · Sat Nov 21 to Sun Nov 22</div>
+          <h3>Signups → landing page</h3>
+          <div class="meta">Build the early access list before the code went out</div>
+        </header>
+        <p>Budget: <strong>$100/day</strong> for 2 days.</p>
+        <div class="stats" data-stats="lead"></div>
+        <div class="funnel" data-funnel="lead"></div>
+        <p>Shoppers went straight to the store too, before the code went out: <strong data-v="add_to_cart"></strong> added to cart and <strong data-v="checkout"></strong> started checkout.</p>
+      </article>
+
+      <article class="phase" id="p2">
+        <header>
+          <div class="label" data-status>Phase 2 · Mon Nov 23 to Thu Nov 26</div>
+          <h3>Early access <em>30% off</em></h3>
+          <div class="meta">First month of a subscription for $24.07 · code goes out by email and SMS</div>
+        </header>
+        <p>Budget: <strong>$100/day</strong> for 4 days (about $400).</p>
+        <div class="stats" data-stats="lead"></div>
+        <div class="funnel" data-funnel="lead"></div>
+        <p><strong data-v="add_to_cart"></strong> added to cart and <strong data-v="purchase"></strong> purchases tracked by Meta. Most early access buyers use the code from their email, so the Shopify count of orders with the early access code is the number to watch.</p>
+      </article>
+
+      <article class="phase" id="p3">
+        <header>
+          <div class="label" data-status>Phase 3 · Fri Nov 27 to Mon Nov 30</div>
+          <h3>Flash sale <em>20% off</em></h3>
+          <div class="meta">First month for $27.52 · code GOODMOOD20 · ads go straight to the product page with the code and subscription applied</div>
+        </header>
+        <div class="stats" data-stats="purchase"></div>
+        <table class="mini">
+          <thead><tr><th>Audience, per day</th><th>Fri–Mon</th></tr></thead>
+          <tbody>
+            <tr><td>Broad US 21-65</td><td>$58.75</td></tr>
+            <tr><td>Natural foods shoppers</td><td>$58.75</td></tr>
+            <tr><td>Coffee &amp; tea drinkers</td><td>$58.75</td></tr>
+            <tr><td>Warm: site visitors, followers, signup list</td><td>$58.75</td></tr>
+          </tbody>
+        </table>
+        <div class="funnel" data-funnel="purchase"></div>
+        <div id="p3days" class="daylist"></div>
+        <p>These ads are built to get <strong>sales</strong>, so purchases are the main number here. They stop Mon Nov 30 at 11:59 PM ET.</p>
+      </article>
+    </div>
+    <article class="card" style="border-left:4px solid var(--s1)">
+      <div class="label">Store activity during the campaign · Meta pixel, all sources · Nov 22 to Nov 25</div>
+      <h3 style="font-size:1.4rem;margin:2px 0 8px">Sales are happening on the site <em>during signups and early access</em></h3>
+      <div class="stats" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+        <div class="stat"><div class="v">115</div><div class="d">signups</div></div>
+        <div class="stat"><div class="v">61</div><div class="d">add to cart</div></div>
+        <div class="stat"><div class="v">8</div><div class="d">checkouts started</div></div>
+        <div class="stat"><div class="v">4</div><div class="d">payment info added</div></div>
+        <div class="stat"><div class="v" style="color:var(--accent)">2</div><div class="d">purchases (Nov 23, code day)</div></div>
+      </div>
+      <p class="note" style="margin-top:10px">Every event the Meta pixel recorded on the store from Nov 22 to the morning of Nov 25, whatever brought the shopper there. This card isn't part of the automatic refresh. Meta doesn't always link later purchases (from the early access email and SMS) back to a specific ad, which is why the phase funnels can show 0 purchases while the store still records sales.</p>
+    </article>
+    <p class="note">Funnel steps, top to bottom: link clicks, landing page views, signups, product views, add to cart, checkout started, purchases. Meta counts these from people who clicked an ad in the last 7 days or viewed one in the last day.</p>
+  </section>
+
+  <section>
+    <div class="label" style="margin-bottom:8px">Remaining budget, day by day</div>
+    <div class="tablewrap">
+      <table class="big">
+        <thead><tr><th>Day (ET)</th><th style="text-align:left">Focus</th><th>Still to spend</th><th>November total</th></tr></thead>
+        <tbody id="remaining"></tbody>
+      </table>
+    </div>
+    <div class="card" style="margin-top:12px;border-left:4px solid var(--accent)" id="planCard"></div>
+  </section>
+
+  <section class="explain">
+    <div class="card"><div class="label">What we need from you</div><p>The number of orders placed with the early access code so far (from Shopify). Meta only sees some of these, because most buyers come back through the email.</p></div>
+    <div class="card"><div class="label">What happens next</div><p>The flash sale ads run through Cyber Monday and stop Mon Nov 30 at 11:59 PM ET. Anyone who already bought with the early access code is left out of them.</p></div>
+    <div class="card"><div class="label">How we'll judge it</div><p>Phases 1 and 2: cost per signup and early access orders. Phase 3: purchases and return on ad spend.</p></div>
+  </section>
+
+  <footer id="footer"></footer>
+</div>
+<script>
+(function(){
+  var REPO='markpillo2022-jn/plantpres';
+  var L=['Link clicks','Landing page views','Signups','Product views','Add to cart','Checkout started','Purchases'];
+  var K=['link_click','lpv','lead','view_content','add_to_cart','checkout','purchase'];
+  var DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var $=function(id){return document.getElementById(id)};
+  var money=function(v,dp){return '$'+Number(v).toLocaleString('en-US',{minimumFractionDigits:dp||0,maximumFractionDigits:dp||0})};
+  var m2=function(v){return money(v,2)};
+  function parse(d){var p=d.split('-').map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2]))}
+  function iso(dt){return dt.toISOString().slice(0,10)}
+  function addDays(d,n){var x=parse(d);x.setUTCDate(x.getUTCDate()+n);return iso(x)}
+  function nice(d){var x=parse(d);return DOW[x.getUTCDay()]+' Nov '+x.getUTCDate()}
+  function todayIn(tz){return new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+  function fmtTime(isoStr,tz){return new Date(isoStr).toLocaleString('en-US',{timeZone:tz,weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET'}
+  function ago(isoStr){var m=Math.round((Date.now()-new Date(isoStr))/60000);if(m<1)return 'just now';if(m<60)return m+' min ago';var h=Math.round(m/60);return h<48?h+' h ago':Math.round(h/24)+' days ago'}
+
+  // Owner-only link to GitHub's "Run workflow" button: add #owner to the URL once, it is remembered on this browser.
+  var owner=false;
+  try{ if(location.hash==='#owner'){localStorage.setItem('pp-owner','1')} owner=localStorage.getItem('pp-owner')==='1'; }catch(e){ owner=location.hash==='#owner'; }
+  if(owner){var ol=$('ownerLink');ol.hidden=false;ol.href='https://github.com/'+REPO+'/actions/workflows/refresh.yml';}
+
+  function render(D){
+    var C=D.config, tz=C.timezone, budget=C.month_budget, today=todayIn(tz);
+    var daily=D.daily, byDay={}; daily.forEach(function(r){byDay[r.date]=r.spend});
+    var spent=daily.reduce(function(s,r){return s+r.spend},0);
+    var bfcm=D.bfcm_spend, evergreen=Math.max(0,spent-bfcm);
+    var P=D.phases;
+    // planned spend for remaining sale days
+    var plan={}, d=C.sale_start, planTotal=0;
+    while(d<=C.sale_end){
+      if(d>=today){var p=C.sale_daily_budget-(d===today?(byDay[d]||0):0); p=Math.max(0,p); plan[d]=p; planTotal+=p;}
+      d=addDays(d,1);
+    }
+    var left=budget-spent, projected=spent+planTotal, unassigned=Math.max(0,budget-projected);
+    var saleLive=today>=C.sale_start&&today<=C.sale_end, saleOver=today>C.sale_end;
+    var leads=P.p1.lead+P.p2.lead, leadSpend=P.p1.spend+P.p2.spend;
+
+    $('updated').textContent='Updated '+fmtTime(D.updated_at,tz)+' · '+ago(D.updated_at);
+
+    $('lead').innerHTML='As of '+fmtTime(D.updated_at,tz)+'. We\'ve used <strong>'+money(spent)+'</strong> of the <strong>'+money(budget)+'</strong> November budget, so <strong>'+money(left)+'</strong> is left. '+
+      (saleOver?'The 20% flash sale (GOODMOOD20) ended <strong>Mon Nov 30, 11:59 PM ET</strong>.':'The 20% flash sale (GOODMOOD20) runs through <strong>Mon Nov 30, 11:59 PM ET</strong> at <strong>'+money(C.sale_daily_budget)+'/day</strong>.');
+
+    $('tiles').innerHTML=
+      tile('Spent in November',money(spent),Math.round(spent/budget*100)+'% of '+money(budget))+
+      tile('Left in budget',money(left),saleOver?'sale ended':'through Nov 30',true)+
+      tile('Early access signups',leads,(leads?m2(leadSpend/leads):'–')+' each · Nov 21 to 26')+
+      tile('Flash sale purchases',P.p3.purchase,m2(P.p3.spend)+' spent'+(P.p3.purchase_value>0?' · ROAS '+(P.p3.purchase_value/P.p3.spend).toFixed(2)+'x':''));
+    function tile(l,v,dd,hl){return '<div class="tile'+(hl?' hl':'')+'"><div class="label">'+l+'</div><div class="v">'+v+'</div><div class="d">'+dd+'</div></div>'}
+
+    // meter
+    $('meterLabel').textContent='Where the '+money(budget)+' goes';
+    var segs=[{v:evergreen,c:'var(--s1)',n:'Evergreen sales ads'},{v:bfcm,c:'var(--s3)',n:'BFCM so far'},{v:planTotal,cls:'planned',n:'Flash sale still planned'},{v:unassigned,cls:'left',n:'Not assigned'}];
+    var m=$('meter'); m.innerHTML='';
+    m.setAttribute('aria-label','Of '+money(budget)+': '+money(evergreen)+' evergreen, '+money(bfcm)+' BFCM so far, '+money(planTotal)+' still planned');
+    segs.forEach(function(s){if(s.v<=0)return;var e=document.createElement('div');e.className='seg '+(s.cls||'');if(s.c)e.style.background=s.c;e.style.flex=s.v+' 0 0';e.title=s.n+': '+m2(s.v);m.appendChild(e)});
+    $('meterKeys').innerHTML=
+      '<span class="key"><span class="sw" style="background:var(--s1)"></span>Evergreen sales ads <b class="num">'+money(evergreen)+'</b></span>'+
+      '<span class="key"><span class="sw" style="background:var(--s3)"></span>BFCM so far (signups, early access, flash sale) <b class="num">'+money(bfcm)+'</b></span>'+
+      (planTotal>0?'<span class="key"><span class="sw planned"></span>Flash sale still planned <b class="num">'+money(planTotal)+'</b></span>':'');
+
+    // timeline Nov 19-30
+    var notes={19:'',20:'set up',21:'signup ads on',22:'top signup day',23:'code out 10 AM',26:'signups ended',27:'flash sale 20%',30:'Cyber Mon'};
+    var keyDays={23:1,27:1,28:1,29:1,30:1}, html='';
+    for(var i=19;i<=30;i++){var ds=C.month+'-'+i, x=parse(ds), isT=ds===today;
+      html+='<div class="day'+(keyDays[i]?' kd':'')+(isT?' today':'')+'">'+DOW[x.getUTCDay()]+'<b>'+i+'</b>'+(isT?'today':(notes[i]||''))+'</div>'}
+    html+='<div class="bar b0">Prep</div><div class="bar b1">Signups → landing page</div><div class="bar b2">Early access: 30% off first month ($24.07)</div><div class="bar b3">Flash sale · 20% off ($27.52) · through Mon</div>';
+    $('tl').innerHTML=html;
+
+    chart(daily,plan,C.month);
+
+    // phases
+    ['p1','p2','p3'].forEach(function(k){
+      var el=$(k), ph=P[k], cfgP={p1:['2026-11-21','2026-11-22'],p2:['2026-11-23','2026-11-26'],p3:[C.sale_start,C.sale_end]}[k];
+      var st=today>cfgP[1]?'done':(today>=cfgP[0]?'live now':'coming up');
+      var lab=el.querySelector('[data-status]'); lab.textContent=lab.textContent.replace(/ · (done|live now|coming up)$/,'')+' · '+st;
+      var sEl=el.querySelector('[data-stats]');
+      if(sEl.dataset.stats==='lead') sEl.innerHTML=stat(m2(ph.spend),'spent')+stat(ph.lead,'signups')+stat(ph.lead?m2(ph.spend/ph.lead):'–','per signup');
+      else sEl.innerHTML=stat(m2(ph.spend),st==='done'?'spent':'spent so far')+stat(ph.purchase,'purchases')+stat(ph.purchase_value>0?(ph.purchase_value/ph.spend).toFixed(2)+'x':'–','ROAS');
+      var f=el.querySelector('[data-funnel]'), keys=f.dataset.funnel==='lead'?K:K.filter(function(x){return x!=='lead'}), labs=f.dataset.funnel==='lead'?L:L.filter(function(x){return x!=='Signups'});
+      var vals=keys.map(function(x){return ph[x]||0}), mx=Math.max.apply(null,vals.concat([1]));
+      f.innerHTML=vals.map(function(v,i){return '<div class="frow'+(v===0?' zero':'')+'"><span class="fl">'+labs[i]+'</span><span class="ft" style="width:'+Math.max(1,v/mx*100)+'%"></span><span class="fv">'+v+'</span></div>'}).join('');
+      el.querySelectorAll('[data-v]').forEach(function(n){n.textContent=ph[n.dataset.v]||0});
+    });
+    function stat(v,dd){return '<div class="stat"><div class="v">'+v+'</div><div class="d">'+dd+'</div></div>'}
+    $('p3days').innerHTML=(P.p3.days||[]).map(function(r){
+      var fin=r.date<today;
+      return '<p><strong>'+nice(r.date)+(fin?' final':' so far')+':</strong> '+m2(r.spend)+' spent, '+r.link_click+' link clicks, '+r.view_content+' product views, '+r.add_to_cart+' add to carts, '+r.checkout+' checkouts started, '+(r.purchase?r.purchase+' purchases':'no purchases tracked by Meta')+'.</p>'}).join('');
+
+    // remaining table
+    var run=spent, rows='';
+    Object.keys(plan).sort().forEach(function(dd){run+=plan[dd];
+      rows+='<tr'+(dd===C.sale_end?' class="peak"':'')+'><td>'+nice(dd)+(dd===today?' · today':'')+(dd==='2026-11-30'?' · Cyber Monday':'')+'</td><td style="text-align:left">20% flash sale'+(dd===C.sale_end?', last day':'')+'</td><td>'+money(plan[dd])+'</td><td>'+money(run)+'</td></tr>'});
+    $('remaining').innerHTML=rows||'<tr><td colspan="4">No more spend planned. The sale has ended.</td></tr>';
+    var diff=budget-projected;
+    $('planCard').innerHTML='<strong>Does the plan use the full '+money(budget)+'?</strong> '+money(spent)+' spent + '+money(planTotal)+' still budgeted through Nov 30 = <strong>about '+money(projected)+'</strong>, '+(Math.abs(diff)<5?'right on budget':(diff>0?'about '+money(diff)+' under':'about '+money(-diff)+' over'))+'. Meta can spend a bit over or under on any one day.';
+
+    $('footer').innerHTML='<span>Source: '+D.source+', account time ET. Last pulled '+fmtTime(D.updated_at,tz)+'. Numbers update automatically every 6 hours and whenever a refresh is run. Planned figures are budgets, not results.</span>';
+  }
+
+  function chart(daily,plan,month){
+    var box=$('daily'), tip=$('tip'); box.querySelectorAll('svg').forEach(function(s){s.remove()});
+    var byDay={}; daily.forEach(function(r){byDay[+r.date.slice(8)]=r.spend});
+    var n=30, mxv=0; for(var i=1;i<=n;i++){var dd=month+'-'+String(i).padStart(2,'0');mxv=Math.max(mxv,(byDay[i]||0)+(plan[dd]||0))}
+    var max=Math.max(100,Math.ceil(mxv/100)*100);
+    var W=1100,H=300,pl=40,pr=8,pt=12,pb=34,cw=W-pl-pr,ch=H-pt-pb,step=cw/n,bw=Math.max(6,step-6),ns='http://www.w3.org/2000/svg';
+    var svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('role','img');svg.setAttribute('aria-label','Daily spend in November with planned flash sale spend');
+    var defs=document.createElementNS(ns,'defs');defs.innerHTML='<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="var(--accent-soft)"/><rect width="3" height="7" fill="var(--s3)"/></pattern>';svg.appendChild(defs);
+    function el(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e}
+    var y=function(v){return pt+ch-(v/max)*ch};
+    for(var g=0;g<=max;g+=max/5){el('line',{x1:pl,x2:W-pr,y1:y(g),y2:y(g),stroke:'var(--grid)','stroke-width':1});el('text',{x:pl-6,y:y(g)+4,'text-anchor':'end'}).textContent='$'+g}
+    function bar(x,top,h,fill){var r=Math.min(4,h/2);return el('path',{d:'M'+x+','+(top+h)+'V'+(top+r)+'Q'+x+','+top+' '+(x+r)+','+top+'H'+(x+bw-r)+'Q'+(x+bw)+','+top+' '+(x+bw)+','+(top+r)+'V'+(top+h)+'Z',fill:fill})}
+    for(var i=1;i<=n;i++){
+      var ds=month+'-'+String(i).padStart(2,'0'), x=pl+(i-1)*step+(step-bw)/2, a=byDay[i]||0, p=plan[ds]||0, dow=DOW[parse(ds).getUTCDay()];
+      if(a>0)bar(x,y(a),(a/max)*ch,'var(--s1)');
+      if(p>0){var top=y(a+p),hp=(p/max)*ch; if(a>0)el('rect',{x:x,y:top,width:bw,height:Math.max(0,hp-2),fill:'url(#hatch)'}); else bar(x,top,hp,'url(#hatch)');
+        el('text',{x:x+bw/2,y:top-6,'text-anchor':'middle',style:'fill:var(--fg);font-weight:600'}).textContent='$'+Math.round(p)}
+      if(i%2===1||i>=24)el('text',{x:x+bw/2,y:H-pb+16,'text-anchor':'middle'}).textContent=i;
+      if(i===27)el('text',{x:x+bw/2,y:H-pb+30,'text-anchor':'middle',style:'fill:var(--accent);font-weight:600'}).textContent='BF';
+      if(i===30)el('text',{x:x+bw/2,y:H-pb+30,'text-anchor':'middle'}).textContent='CM';
+      var hit=el('rect',{x:pl+(i-1)*step,y:pt,width:step,height:ch,fill:'transparent'});
+      (function(i,a,p,dow,has){hit.addEventListener('mousemove',function(ev){
+        var s='<b>'+dow+' Nov '+i+'</b>'+(has?'Spent: $'+a.toFixed(2)+'<br>':'')+(p>0?'Still planned: ~$'+p.toFixed(0):'');
+        tip.innerHTML=s;var r=box.getBoundingClientRect(),lx=ev.clientX-r.left+12;if(lx>r.width-150)lx=ev.clientX-r.left-150;
+        tip.style.left=lx+'px';tip.style.top=(ev.clientY-r.top-10)+'px';tip.style.opacity=1});
+        hit.addEventListener('mouseleave',function(){tip.style.opacity=0})})(i,a,p,dow,byDay[i]!==undefined);
+    }
+    el('line',{x1:pl,x2:W-pr,y1:y(0),y2:y(0),stroke:'var(--muted)','stroke-width':1});
+    box.appendChild(svg);
+  }
+
+  var btn=$('refreshBtn');
+  function load(manual){
+    btn.disabled=true; btn.textContent='Refreshing…';
+    return fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+      .then(function(D){render(D); btn.textContent=manual?'Up to date ✓':'Refresh'; if(manual)setTimeout(function(){btn.textContent='Refresh'},2500)})
+      .catch(function(){ $('updated').textContent='Couldn\'t load the latest numbers. Try again.'; btn.textContent='Refresh'; })
+      .finally(function(){btn.disabled=false});
+  }
+  btn.addEventListener('click',function(){load(true)});
+  load(false);
+  setInterval(function(){load(false)},10*60*1000); // quietly pick up new numbers every 10 min while open
+})();
+</script>
+</body>
+</html>
