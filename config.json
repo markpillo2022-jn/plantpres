@@ -7,9 +7,43 @@
   "sale_start": "2026-11-27",
   "sale_end": "2026-11-30",
   "phases": {
-    "p1": {"campaign_id": "120253977119810067", "since": "2026-11-21", "until": "2026-11-22"},
-    "p2": {"campaign_id": "120253977119810067", "since": "2026-11-23", "until": "2026-11-26"},
-    "p3": {"campaign_id": "120254012420520067", "since": "2026-11-27", "until": "2026-11-30"}
+    "p1": {
+      "campaign_id": "120253977119810067",
+      "since": "2026-11-21",
+      "until": "2026-11-22"
+    },
+    "p2": {
+      "campaign_id": "120253977119810067",
+      "since": "2026-11-23",
+      "until": "2026-11-26"
+    },
+    "p3": {
+      "campaign_id": "120254012420520067",
+      "since": "2026-11-27",
+      "until": "2026-11-30"
+    }
   },
-  "bfcm_campaign_ids": ["120253977119810067", "120254012420520067"]
+  "bfcm_campaign_ids": [
+    "120253977119810067",
+    "120254012420520067"
+  ],
+  "adset_notes": {
+    "120254014975110067": {
+      "label": "Natural foods shoppers",
+      "why": "Best at finding new buyers Fri to Sat: most clicks, cheapest clicks ($2.05) and 3 of the 4 checkouts. Gets most of the budget for the last 2 days."
+    },
+    "120254012422130067": {
+      "label": "Warm: early access signups + Klaviyo sale list",
+      "why": "Now shows ads only to the 148 signups and the Klaviyo list. Capped at $50 because it's a small group: more would just repeat the same ad, and they're getting the emails too."
+    },
+    "120254014975290067": {
+      "label": "Coffee & tea drinkers",
+      "why": "Paused Sun Nov 29. Fewer clicks and checkouts than Natural Foods for the same spend."
+    },
+    "120254012421710067": {
+      "label": "Broad US 21-65",
+      "why": "Paused Sun Nov 29. Fewest clicks of the four and the most expensive."
+    }
+  },
+  "budget_change_note": "Changed Sun Nov 29 at 12:38 AM ET: with 2 days left, $235/day split 4 ways was too thin, so the budget now sits behind the ad set that was working best plus the signup list. Total is still $235/day."
 }
