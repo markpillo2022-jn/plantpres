@@ -37,6 +37,11 @@ jobs:
           git diff --cached --quiet || git commit -m "Refresh numbers from Meta [skip ci]"
           git push
 
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
   deploy:
     needs: refresh
     runs-on: ubuntu-latest
@@ -44,12 +49,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
       - id: deploy
         uses: actions/deploy-pages@v4
