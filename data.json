@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-11-30T13:14:52Z",
+ "updated_at": "2026-11-30T13:21:32Z",
  "source": "Meta Marketing API",
  "config": {
   "timezone": "America/New_York",
@@ -128,10 +128,10 @@
   },
   {
    "date": "2026-11-30",
-   "spend": 26.81
+   "spend": 29.39
   }
  ],
- "bfcm_spend": 1360.66,
+ "bfcm_spend": 1363.24,
  "phases": {
   "p1": {
    "spend": 200.93,
@@ -158,7 +158,7 @@
    "started": true
   },
   "p3": {
-   "spend": 803.12,
+   "spend": 805.7,
    "link_click": 214,
    "lpv": 193,
    "lead": 0,
@@ -207,7 +207,7 @@
     },
     {
      "date": "2026-11-30",
-     "spend": 26.81,
+     "spend": 29.39,
      "link_click": 12,
      "lpv": 12,
      "lead": 0,
@@ -246,7 +246,7 @@
    "daily_budget": 58.75
   }
  ],
- "adsets_checked_at": "2026-11-30T13:14:52Z",
+ "adsets_checked_at": "2026-11-30T13:21:32Z",
  "adset_notes": {
   "120254014975110067": {
    "label": "Natural foods shoppers",
@@ -265,5 +265,6 @@
    "why": "Paused Sun Nov 29. Fewest clicks of the four and the most expensive."
   }
  },
- "budget_change_note": "Changed Sun Nov 29 at 12:38 AM ET: with 2 days left, $235/day split 4 ways was too thin, so the budget now sits behind the ad set that was working best plus the signup list. Total is still $235/day."
+ "budget_change_note": "Changed Sun Nov 29 at 12:38 AM ET: with 2 days left, $235/day split 4 ways was too thin, so the budget now sits behind the ad set that was working best plus the signup list. Total is still $235/day.",
+ "store_activity": null
 }
