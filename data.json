@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-11-30T17:09:13Z",
+ "updated_at": "2026-11-30T19:06:13Z",
  "source": "Meta Marketing API",
  "config": {
   "timezone": "America/New_York",
@@ -128,10 +128,10 @@
   },
   {
    "date": "2026-11-30",
-   "spend": 51.99
+   "spend": 64.77
   }
  ],
- "bfcm_spend": 1386.64,
+ "bfcm_spend": 1399.11,
  "phases": {
   "p1": {
    "spend": 200.93,
@@ -158,12 +158,12 @@
    "started": true
   },
   "p3": {
-   "spend": 829.1,
-   "link_click": 221,
-   "lpv": 196,
+   "spend": 841.57,
+   "link_click": 224,
+   "lpv": 201,
    "lead": 0,
-   "view_content": 224,
-   "add_to_cart": 13,
+   "view_content": 230,
+   "add_to_cart": 16,
    "checkout": 7,
    "purchase": 2,
    "purchase_value": 124.96,
@@ -207,12 +207,12 @@
     },
     {
      "date": "2026-11-30",
-     "spend": 51.81,
-     "link_click": 19,
-     "lpv": 15,
+     "spend": 64.28,
+     "link_click": 22,
+     "lpv": 20,
      "lead": 0,
-     "view_content": 16,
-     "add_to_cart": 0,
+     "view_content": 22,
+     "add_to_cart": 3,
      "checkout": 0,
      "purchase": 0,
      "purchase_value": 0.0
@@ -246,7 +246,7 @@
    "daily_budget": 58.75
   }
  ],
- "adsets_checked_at": "2026-11-30T17:09:13Z",
+ "adsets_checked_at": "2026-11-30T19:06:13Z",
  "adset_notes": {
   "120254014975110067": {
    "label": "Natural foods shoppers",
