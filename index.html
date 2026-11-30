@@ -262,7 +262,7 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
     var T=S.totals, items=[['signups','signups'],['add_to_cart','add to cart'],['checkout','checkouts started'],['payment_info','payment info added'],['purchase','purchases']];
     $('storeStats').innerHTML=items.map(function(it){return '<div class="stat"><div class="v"'+(it[0]==='purchase'?' style="color:var(--accent)"':'')+'>'+(T[it[0]]||0)+'</div><div class="d">'+it[1]+'</div></div>'}).join('');
     var sold=S.days.filter(function(d){return d.purchase>0});
-    $('storeDays').innerHTML=sold.length?'<p class="note" style="margin:0">Purchases by day (ET): '+sold.map(function(d){return short(d.date)+' '+d.purchase}).join(' · ')+'. Pixel read '+fmtTime(S.checked_at,tz)+'.</p>':'';
+    $('storeDays').innerHTML=sold.length?'<p class="note" style="margin:0">Purchases by day (ET): '+sold.map(function(d){return short(d.date)+' '+d.purchase}).join(' · ')+'. Pixel numbers as of '+fmtTime(S.checked_at,tz)+', updated by hand (not part of the hourly refresh).</p>':'';
   }
   function render(D){
     var C=D.config, tz=C.timezone, budget=C.month_budget, today=todayIn(tz);
