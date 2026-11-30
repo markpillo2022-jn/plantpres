@@ -45,5 +45,9 @@
       "why": "Paused Sun Nov 29. Fewest clicks of the four and the most expensive."
     }
   },
-  "budget_change_note": "Changed Sun Nov 29 at 12:38 AM ET: with 2 days left, $235/day split 4 ways was too thin, so the budget now sits behind the ad set that was working best plus the signup list. Total is still $235/day."
+  "budget_change_note": "Changed Sun Nov 29 at 12:38 AM ET: with 2 days left, $235/day split 4 ways was too thin, so the budget now sits behind the ad set that was working best plus the signup list. Total is still $235/day.",
+  "pixel": {
+    "id": "141890391416493",
+    "since": "2026-11-22"
+  }
 }

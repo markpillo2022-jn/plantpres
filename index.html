@@ -205,16 +205,11 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
       </article>
     </div>
     <article class="card" style="border-left:4px solid var(--s1)">
-      <div class="label">Store activity during the campaign · Meta pixel, all sources · Nov 22 to Nov 25</div>
-      <h3 style="font-size:1.4rem;margin:2px 0 8px">Sales are happening on the site <em>during signups and early access</em></h3>
-      <div class="stats" style="grid-template-columns:repeat(5,minmax(0,1fr))">
-        <div class="stat"><div class="v">115</div><div class="d">signups</div></div>
-        <div class="stat"><div class="v">61</div><div class="d">add to cart</div></div>
-        <div class="stat"><div class="v">8</div><div class="d">checkouts started</div></div>
-        <div class="stat"><div class="v">4</div><div class="d">payment info added</div></div>
-        <div class="stat"><div class="v" style="color:var(--accent)">2</div><div class="d">purchases (Nov 23, code day)</div></div>
-      </div>
-      <p class="note" style="margin-top:10px">Every event the Meta pixel recorded on the store from Nov 22 to the morning of Nov 25, whatever brought the shopper there. This card isn't part of the automatic refresh. Meta doesn't always link later purchases (from the early access email and SMS) back to a specific ad, which is why the phase funnels can show 0 purchases while the store still records sales.</p>
+      <div class="label" id="storeLabel">Store activity during the campaign · Meta pixel, all sources</div>
+      <h3 style="font-size:1.4rem;margin:2px 0 8px">Everything the store recorded, <em>from every source</em></h3>
+      <div class="stats" id="storeStats" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
+      <div id="storeDays" class="daylist"></div>
+      <p class="note" id="storeNote" style="margin-top:10px">Every event the Meta pixel recorded on the store since the campaign started, whatever brought the shopper there: ads, email, SMS or direct. Meta doesn't always link a purchase back to a specific ad, which is why the phase funnels above can show fewer purchases than the store records.</p>
     </article>
     <p class="note">Funnel steps, top to bottom: link clicks, landing page views, signups, product views, add to cart, checkout started, purchases. Meta counts these from people who clicked an ad in the last 7 days or viewed one in the last day.</p>
   </section>
@@ -260,6 +255,15 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
   try{ if(location.hash==='#owner'){localStorage.setItem('pp-owner','1')} owner=localStorage.getItem('pp-owner')==='1'; }catch(e){ owner=location.hash==='#owner'; }
   if(owner){var ol=$('ownerLink');ol.hidden=false;ol.href='https://github.com/'+REPO+'/actions/workflows/refresh.yml';}
 
+  function renderStore(D,tz){
+    var S=D.store_activity; if(!S){return}
+    var short=function(iso){return new Date(iso+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})};
+    $('storeLabel').textContent='Store activity during the campaign · Meta pixel, all sources · '+short(S.since)+' to '+short(S.until);
+    var T=S.totals, items=[['signups','signups'],['add_to_cart','add to cart'],['checkout','checkouts started'],['payment_info','payment info added'],['purchase','purchases']];
+    $('storeStats').innerHTML=items.map(function(it){return '<div class="stat"><div class="v"'+(it[0]==='purchase'?' style="color:var(--accent)"':'')+'>'+(T[it[0]]||0)+'</div><div class="d">'+it[1]+'</div></div>'}).join('');
+    var sold=S.days.filter(function(d){return d.purchase>0});
+    $('storeDays').innerHTML=sold.length?'<p class="note" style="margin:0">Purchases by day (ET): '+sold.map(function(d){return short(d.date)+' '+d.purchase}).join(' · ')+'. Pixel read '+fmtTime(S.checked_at,tz)+'.</p>':'';
+  }
   function render(D){
     var C=D.config, tz=C.timezone, budget=C.month_budget, today=todayIn(tz);
     var daily=D.daily, byDay={}; daily.forEach(function(r){byDay[r.date]=r.spend});
@@ -349,7 +353,8 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
     var diff=budget-projected;
     $('planCard').innerHTML='<strong>Does the plan use the full '+money(budget)+'?</strong> '+money(spent)+' spent + '+money(planTotal)+' still budgeted through Nov 30 = <strong>about '+money(projected)+'</strong>, '+(Math.abs(diff)<5?'right on budget':(diff>0?'about '+money(diff)+' under':'about '+money(-diff)+' over'))+'. Meta can spend a bit over or under on any one day.';
 
-    $('footer').innerHTML='<span>Source: '+D.source+', account time ET. Last pulled '+fmtTime(D.updated_at,tz)+'. Numbers update automatically every 6 hours and whenever a refresh is run. Planned figures are budgets, not results.</span>';
+    renderStore(D,tz);
+    $('footer').innerHTML='<span>Source: '+D.source+', account time ET. Last pulled '+fmtTime(D.updated_at,tz)+'. Numbers update automatically every hour and whenever a refresh is run. Planned figures are budgets, not results.</span>';
   }
 
   function chart(daily,plan,month){

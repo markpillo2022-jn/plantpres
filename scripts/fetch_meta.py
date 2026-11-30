@@ -24,7 +24,11 @@ STEPS = {
 }
 
 
-def get(path, params):
+class MetaError(Exception):
+    pass
+
+
+def get(path, params, soft=False):
     params = dict(params)
     url = f"https://graph.facebook.com/{API}/{path}?" + urllib.parse.urlencode(params)
     rows = []
@@ -39,6 +43,8 @@ def get(path, params):
                 msg = json.loads(msg)["error"]["message"]
             except Exception:
                 pass
+            if soft:
+                raise MetaError(f"{e.code} {msg}")
             sys.exit(f"Meta API error on {path}: {e.code} {msg}")
         rows += body.get("data", [])
         url = body.get("paging", {}).get("next")
@@ -68,6 +74,43 @@ def insights(obj, since, until, **extra):
         "use_unified_attribution_setting": "true",
         **extra,
     })
+
+
+PIXEL_EVENTS = {"Lead": "signups", "AddToCart": "add_to_cart", "InitiateCheckout": "checkout",
+                "AddPaymentInfo": "payment_info", "Purchase": "purchase"}
+
+
+def store_activity(cfg, tz, today):
+    """Every event the pixel recorded since the campaign started, whatever brought the shopper.
+    Summed from hourly buckets so the days follow the account time zone."""
+    px = cfg.get("pixel")
+    if not px:
+        return None
+    since = date.fromisoformat(px["since"])
+    totals = {v: 0 for v in PIXEL_EVENTS.values()}
+    days = {}
+    d = since
+    while d <= today:  # one day per call keeps each request small
+        start = datetime(d.year, d.month, d.day, tzinfo=tz)
+        end = min(datetime.fromordinal(d.toordinal() + 1).replace(tzinfo=tz), datetime.now(tz))
+        rows = get(f"{px['id']}/stats", {
+            "aggregation": "event",
+            "start_time": str(int(start.timestamp())),
+            "end_time": str(int(end.timestamp())),
+        }, soft=True)
+        day = {v: 0 for v in PIXEL_EVENTS.values()}
+        for bucket in rows:
+            for item in bucket.get("data", []):
+                key = PIXEL_EVENTS.get(item.get("value"))
+                if key:
+                    day[key] += int(item.get("count", 0))
+        for k, v in day.items():
+            totals[k] += v
+        days[d.isoformat()] = day
+        d = date.fromordinal(d.toordinal() + 1)
+    return {"since": px["since"], "until": today.isoformat(), "totals": totals,
+            "days": [{"date": k, **v} for k, v in sorted(days.items())],
+            "checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
 
 
 def main():
@@ -120,6 +163,17 @@ def main():
     } for r in get(f"{cfg['phases']['p3']['campaign_id']}/adsets",
                    {"fields": "id,name,status,effective_status,daily_budget", "limit": "50"})]
 
+    old = {}
+    try:
+        old = json.load(open(os.path.join(ROOT, "data.json")))
+    except Exception:
+        pass
+    try:
+        store = store_activity(cfg, tz, today)
+    except MetaError as e:
+        print(f"Pixel stats not refreshed this time ({e}); keeping the last numbers.")
+        store = old.get("store_activity")
+
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     data = {
         "updated_at": now,
@@ -132,6 +186,7 @@ def main():
         "adsets_checked_at": now,
         "adset_notes": cfg.get("adset_notes", {}),
         "budget_change_note": cfg.get("budget_change_note", ""),
+        "store_activity": store,
     }
     with open(os.path.join(ROOT, "data.json"), "w") as f:
         json.dump(data, f, indent=1)
