@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-01T15:08:54Z",
+ "updated_at": "2026-12-01T17:55:32Z",
  "source": "Meta Marketing API",
  "config": {
   "timezone": "America/New_York",
@@ -246,7 +246,7 @@
    "daily_budget": 58.75
   }
  ],
- "adsets_checked_at": "2026-12-01T15:08:54Z",
+ "adsets_checked_at": "2026-12-01T17:55:32Z",
  "adset_notes": {
   "120254014975110067": {
    "label": "Natural foods shoppers",
