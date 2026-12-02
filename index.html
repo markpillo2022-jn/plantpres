@@ -118,6 +118,15 @@ table.big tr.peak td{background:var(--accent-soft)}
 .explain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media (max-width:900px){.explain{grid-template-columns:1fr}}
 .explain p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+.pic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}
+@media (max-width:700px){.pic{grid-template-columns:1fr}}
+.pcol{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 14px 10px}
+.pcol h4{margin:0;font-family:var(--display);font-weight:400;font-size:1.35rem}
+.pcol .meta{font-size:.8rem;color:var(--muted);margin:2px 0 12px}
+.fstep{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;margin-bottom:6px}
+.fstep .fb{height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1.05rem;font-variant-numeric:tabular-nums;min-width:46px}
+.fstep .fl2{font-size:.8rem;color:var(--muted);margin-top:2px}
+.fstep.buy .fb{outline:3px solid var(--accent);outline-offset:2px}
 footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
 </style>
 </head>
@@ -151,7 +160,12 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
     <h2 style="margin:2px 0 6px">The whole campaign, <em>all three phases together</em></h2>
     <p class="sub" id="overallLead" style="margin:0 0 12px"></p>
     <div class="stats" id="overallStats" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px"></div>
-    <div class="funnel" id="overallFunnel" style="margin-top:14px"></div>
+    <div id="pic" style="background:var(--surface);padding:4px 0">
+      <div class="label" style="margin-top:14px">The funnel at a glance</div>
+      <div class="pic" id="picCols"></div>
+      <p id="picCall" style="margin:12px 0 0;font-size:.95rem"></p>
+      <p class="note" id="picNote" style="margin:8px 0 0"></p>
+    </div>
     <div class="label" style="margin:18px 0 8px">By phase</div>
     <div class="tablewrap"><table class="big" id="phaseTable"></table></div>
     <p class="note" style="margin-top:8px">Meta counts purchases from people who clicked an ad in the last 7 days or viewed one in the last day. Orders placed with the early access code from email or SMS mostly don't show here, so the Shopify order count is the real sales number. <a href="#" id="csvLink">Download this table (CSV)</a></p>
@@ -282,8 +296,19 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
   $('overallStats').innerHTML=cell(m2(T.spend),'BFCM ad spend')+cell(T.link_click.toLocaleString('en-US'),'link clicks · '+m2(T.spend/Math.max(1,T.link_click))+' each')+cell(T.lead,'signups · '+m2((P.p1.spend+P.p2.spend)/Math.max(1,T.lead))+' each')+cell(T.add_to_cart,'add to carts')+
     cell(T.checkout,'checkouts started')+cell(T.purchase,'purchases tracked by Meta',true)+cell(m2(T.purchase_value),'revenue tracked by Meta')+cell(roas?roas.toFixed(2)+'x':'–','ROAS (Meta only)');
   var vals=K.map(function(k){return T[k]||0}), mx=Math.max.apply(null,vals.concat([1]));
-  $('overallFunnel').innerHTML=vals.map(function(v,i){return '<div class="frow'+(v===0?' zero':'')+'"><span class="fl">'+L[i]+'</span><span class="ft" style="width:'+Math.max(1,v/mx*100)+'%"></span><span class="fv">'+v.toLocaleString('en-US')+'</span></div>'}).join('');
-  var head=['Phase','Dates','Spend','Link clicks','Cost per click','Landing page views','Signups','Product views','Add to cart','Checkouts','Purchases','Revenue','ROAS'];
+    var S=D.store_activity, ST=S?S.totals:{};
+  var short=function(iso){return new Date(iso+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})};
+  function col(title,meta,steps,color){var mxx=Math.max.apply(null,steps.map(function(s){return s[1]}).concat([1]));
+    return '<div class="pcol"><h4>'+title+'</h4><div class="meta">'+meta+'</div>'+steps.map(function(s){var w=Math.max(9,Math.sqrt(s[1]/mxx)*100);
+      return '<div class="fstep'+(s[2]?' buy':'')+'"><div class="fb" style="width:'+w+'%;background:'+(s[2]?'var(--accent)':color)+'">'+Number(s[1]).toLocaleString('en-US')+'</div><div class="fl2">'+s[0]+'</div></div>'}).join('')+'</div>'}
+  $('picCols').innerHTML=col('From the ads','What Meta tracked from people who clicked or saw a BFCM ad, Nov 21 to 30',
+      [['Clicked an ad',T.link_click],['Landed on the page',T.lpv],['Signed up for early access',T.lead],['Added to cart',T.add_to_cart],['Started checkout',T.checkout],['Purchased (credited to ads)',T.purchase,1]],'var(--s1)')+
+    (S?col('Whole store, Events Manager','Every event the pixel logged on the site from any source (ads, email, SMS, direct), '+short(S.since)+' to '+short(S.until)+' morning. Also <strong>'+(ST.signups||0)+' signups</strong> logged.',
+      [['Added to cart',ST.add_to_cart||0],['Started checkout',ST.checkout||0],['Purchase events',ST.purchase||0,1]],'var(--s2)'):'');
+  $('picCall').innerHTML=S?'The ads got credit for <strong>'+T.purchase+' purchases</strong>, but Events Manager logged <strong>'+(ST.purchase||0)+' purchase events</strong> on the store over the same days. The gap is purchases from email, SMS, direct visits, or shoppers Meta couldn\'t link back to an ad.':'';
+  $('picNote').textContent='Bar widths use a square-root scale so the small steps stay visible. Events Manager can log one order twice (browser and server), so its purchase count is events, not exact orders; Shopify has the exact number. Events Manager figures were last read '+(S?fmtTime(S.checked_at,'America/New_York'):'')+'.';
+  var head=['Phase','Dates'
+,'Spend','Link clicks','Cost per click','Landing page views','Signups','Product views','Add to cart','Checkouts','Purchases','Revenue','ROAS'];
   var row=function(n,d,r){return [n,d,m2(r.spend),r.link_click,r.link_click?m2(r.spend/r.link_click):'–',r.lpv,r.lead,r.view_content,r.add_to_cart,r.checkout,r.purchase,m2(r.purchase_value),r.purchase_value>0?(r.purchase_value/r.spend).toFixed(2)+'x':'–']};
   var rows=ph.map(function(r){return row(r[0],r[1],r[2])}), tot=row('Total BFCM','Sat Nov 21 to Mon Nov 30',T);
   $('phaseTable').innerHTML='<thead><tr>'+head.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr></thead><tbody>'+
