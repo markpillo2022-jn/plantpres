@@ -429,7 +429,7 @@ function renderStore(D,tz){
 
     renderStore(D,tz);
     renderOverall(D,saleOver,spent,budget);
-    $('footer').innerHTML='<span>Source: '+D.source+', account time ET. Last pulled '+fmtTime(D.updated_at,tz)+'. Numbers update automatically every hour and whenever a refresh is run. Planned figures are budgets, not results.</span>';
+    $('footer').innerHTML='<span>Source: '+D.source+', account time ET. Last pulled '+fmtTime(D.updated_at,tz)+'. '+(today>C.sale_end?'These are the final BFCM numbers. The BFCM ads ended Mon Nov 30.':'Numbers update automatically every hour and whenever a refresh is run. Planned figures are budgets, not results.')+'</span>';
   }
 
   function chart(daily,plan,month){
