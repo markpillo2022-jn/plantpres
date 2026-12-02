@@ -24,12 +24,14 @@ jobs:
 
       - name: Pull fresh numbers from Meta
         if: github.event_name != 'push'
+        continue-on-error: true
         env:
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
         run: python3 scripts/fetch_meta.py
 
       - name: Save the new numbers
         if: github.event_name != 'push'
+        continue-on-error: true
         run: |
           git config user.name "dashboard-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
