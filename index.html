@@ -347,7 +347,7 @@ function renderStore(D,tz){
     var saleLive=today>=C.sale_start&&today<=C.sale_end, saleOver=today>C.sale_end;
     var leads=P.p1.lead+P.p2.lead, leadSpend=P.p1.spend+P.p2.spend;
 
-    $('updated').textContent='Updated '+fmtTime(D.updated_at,tz)+' · '+ago(D.updated_at);
+    $('updated').textContent=(saleOver?'Final numbers · pulled from Meta ':'Updated ')+fmtTime(D.updated_at,tz)+(saleOver?'':' · '+ago(D.updated_at));
 
     $('lead').innerHTML='As of '+fmtTime(D.updated_at,tz)+'. We\'ve used <strong>'+money(spent)+'</strong> of the <strong>'+money(budget)+'</strong> November budget, so <strong>'+money(left)+'</strong> is left. '+
       (saleOver?'The 20% flash sale (GOODMOOD20) ended <strong>Mon Nov 30, 11:59 PM ET</strong>.':'The 20% flash sale (GOODMOOD20) runs through <strong>Mon Nov 30, 11:59 PM ET</strong> at <strong>'+money(dayBudget)+'/day</strong>.');
