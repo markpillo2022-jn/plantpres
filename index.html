@@ -287,11 +287,14 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
   if(saleOver){
     $('h1').innerHTML='BFCM 2026: <em>final results</em>';
     $('remainingSec').hidden=true;
+    document.querySelector('section.budget').style.display='none';
+    $('daily').closest('section').hidden=true;
+    $('lead').innerHTML='Final results for the BFCM campaigns only: signups (Nov 21 to 22), early access 30% off (Nov 23 to 26) and the 20% flash sale with GOODMOOD20 (Nov 27 to 30). Evergreen ads are left out.';
     $('nextTxt').textContent='BFCM is over and all the BFCM ads are off. People who signed up or added to cart can be retargeted in December.';
     $('needTxt').textContent='Shopify orders placed with the early access code and with GOODMOOD20, so we can see the full sales number. Meta only sees part of it.';
   }
   $('overall').hidden=false;
-  $('overallLead').innerHTML=money(T.spend)+' spent on BFCM ads over 10 days, '+Math.round(T.spend/budget*100)+'% of the '+money(budget)+' November budget. November total: '+money(spent)+'.';
+  $('overallLead').innerHTML=m2(T.spend)+' spent on the BFCM campaigns over 10 days, Sat Nov 21 to Mon Nov 30.';
   var cell=function(v,d,hl){return '<div class="stat"><div class="v"'+(hl?' style="color:var(--accent)"':'')+'>'+v+'</div><div class="d">'+d+'</div></div>'};
   $('overallStats').innerHTML=cell(m2(T.spend),'BFCM ad spend')+cell(T.link_click.toLocaleString('en-US'),'link clicks · '+m2(T.spend/Math.max(1,T.link_click))+' each')+cell(T.lead,'signups · '+m2((P.p1.spend+P.p2.spend)/Math.max(1,T.lead))+' each')+cell(T.add_to_cart,'add to carts')+
     cell(T.checkout,'checkouts started')+cell(T.purchase,'purchases tracked by Meta',true)+cell(m2(T.purchase_value),'revenue tracked by Meta')+cell(roas?roas.toFixed(2)+'x':'–','ROAS (Meta only)');
