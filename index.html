@@ -133,7 +133,7 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
         <a id="ownerLink" class="ownerlink" hidden target="_blank" rel="noopener">Pull new numbers from Meta ↗</a>
       </div>
     </div>
-    <h1>BFCM 2026: <em>results so far and the plan to finish</em></h1>
+    <h1 id="h1">BFCM 2026: <em>results so far and the plan to finish</em></h1>
     <p class="sub" id="lead"></p>
   </div>
 
@@ -144,6 +144,17 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
       <div class="meter" id="meter" role="img"></div>
       <div class="keys" style="margin-top:12px" id="meterKeys"></div>
     </div>
+  </section>
+
+  <section class="card" id="overall" hidden>
+    <div class="label">BFCM overall · Sat Nov 21 to Mon Nov 30</div>
+    <h2 style="margin:2px 0 6px">The whole campaign, <em>all three phases together</em></h2>
+    <p class="sub" id="overallLead" style="margin:0 0 12px"></p>
+    <div class="stats" id="overallStats" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px"></div>
+    <div class="funnel" id="overallFunnel" style="margin-top:14px"></div>
+    <div class="label" style="margin:18px 0 8px">By phase</div>
+    <div class="tablewrap"><table class="big" id="phaseTable"></table></div>
+    <p class="note" style="margin-top:8px">Meta counts purchases from people who clicked an ad in the last 7 days or viewed one in the last day. Orders placed with the early access code from email or SMS mostly don't show here, so the Shopify order count is the real sales number. <a href="#" id="csvLink">Download this table (CSV)</a></p>
   </section>
 
   <section class="timeline" aria-label="Timeline">
@@ -209,12 +220,12 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
       <h3 style="font-size:1.4rem;margin:2px 0 8px">Everything the store recorded, <em>from every source</em></h3>
       <div class="stats" id="storeStats" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
       <div id="storeDays" class="daylist"></div>
-      <p class="note" id="storeNote" style="margin-top:10px">Every event the Meta pixel recorded on the store since the campaign started, whatever brought the shopper there: ads, email, SMS or direct. Meta doesn't always link a purchase back to a specific ad, which is why the phase funnels above can show fewer purchases than the store records.</p>
+      <p class="note" id="storeNote" style="margin-top:10px">Every event the Meta pixel recorded on the store since the campaign started, whatever brought the shopper there: ads, email, SMS or direct. Meta doesn't always link a purchase back to a specific ad, which is why the phase funnels above can show fewer purchases than the store records. The pixel can also log the same order twice (once from the browser, once from the server), so Shopify has the exact order count.</p>
     </article>
     <p class="note">Funnel steps, top to bottom: link clicks, landing page views, signups, product views, add to cart, checkout started, purchases. Meta counts these from people who clicked an ad in the last 7 days or viewed one in the last day.</p>
   </section>
 
-  <section>
+  <section id="remainingSec">
     <div class="label" style="margin-bottom:8px">Remaining budget, day by day</div>
     <div class="tablewrap">
       <table class="big">
@@ -226,8 +237,8 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
   </section>
 
   <section class="explain">
-    <div class="card"><div class="label">What we need from you</div><p>The number of orders placed with the early access code so far (from Shopify). Meta only sees some of these, because most buyers come back through the email.</p></div>
-    <div class="card"><div class="label">What happens next</div><p>The flash sale ads run through Cyber Monday and stop Mon Nov 30 at 11:59 PM ET. Anyone who already bought with the early access code is left out of them.</p></div>
+    <div class="card"><div class="label">What we need from you</div><p id="needTxt">The number of orders placed with the early access code so far (from Shopify). Meta only sees some of these, because most buyers come back through the email.</p></div>
+    <div class="card"><div class="label">What happens next</div><p id="nextTxt">The flash sale ads run through Cyber Monday and stop Mon Nov 30 at 11:59 PM ET. Anyone who already bought with the early access code is left out of them.</p></div>
     <div class="card"><div class="label">How we'll judge it</div><p>Phases 1 and 2: cost per signup and early access orders. Phase 3: purchases and return on ad spend.</p></div>
   </section>
 
@@ -255,7 +266,33 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
   try{ if(location.hash==='#owner'){localStorage.setItem('pp-owner','1')} owner=localStorage.getItem('pp-owner')==='1'; }catch(e){ owner=location.hash==='#owner'; }
   if(owner){var ol=$('ownerLink');ol.hidden=false;ol.href='https://github.com/'+REPO+'/actions/workflows/refresh.yml';}
 
-  function renderStore(D,tz){
+  function renderOverall(D,saleOver,spent,budget){
+  var P=D.phases, ph=[['Signups','Sat Nov 21 to Sun Nov 22',P.p1],['Early access 30% off','Mon Nov 23 to Thu Nov 26',P.p2],['Flash sale 20% off','Fri Nov 27 to Mon Nov 30',P.p3]];
+  var T={}; K.concat(['spend','purchase_value']).forEach(function(k){T[k]=ph.reduce(function(s,r){return s+(r[2][k]||0)},0)});
+  var roas=T.spend?T.purchase_value/T.spend:0;
+  if(saleOver){
+    $('h1').innerHTML='BFCM 2026: <em>final results</em>';
+    $('remainingSec').hidden=true;
+    $('nextTxt').textContent='BFCM is over and all the BFCM ads are off. People who signed up or added to cart can be retargeted in December.';
+    $('needTxt').textContent='Shopify orders placed with the early access code and with GOODMOOD20, so we can see the full sales number. Meta only sees part of it.';
+  }
+  $('overall').hidden=false;
+  $('overallLead').innerHTML=money(T.spend)+' spent on BFCM ads over 10 days, '+Math.round(T.spend/budget*100)+'% of the '+money(budget)+' November budget. November total: '+money(spent)+'.';
+  var cell=function(v,d,hl){return '<div class="stat"><div class="v"'+(hl?' style="color:var(--accent)"':'')+'>'+v+'</div><div class="d">'+d+'</div></div>'};
+  $('overallStats').innerHTML=cell(m2(T.spend),'BFCM ad spend')+cell(T.link_click.toLocaleString('en-US'),'link clicks · '+m2(T.spend/Math.max(1,T.link_click))+' each')+cell(T.lead,'signups · '+m2((P.p1.spend+P.p2.spend)/Math.max(1,T.lead))+' each')+cell(T.add_to_cart,'add to carts')+
+    cell(T.checkout,'checkouts started')+cell(T.purchase,'purchases tracked by Meta',true)+cell(m2(T.purchase_value),'revenue tracked by Meta')+cell(roas?roas.toFixed(2)+'x':'–','ROAS (Meta only)');
+  var vals=K.map(function(k){return T[k]||0}), mx=Math.max.apply(null,vals.concat([1]));
+  $('overallFunnel').innerHTML=vals.map(function(v,i){return '<div class="frow'+(v===0?' zero':'')+'"><span class="fl">'+L[i]+'</span><span class="ft" style="width:'+Math.max(1,v/mx*100)+'%"></span><span class="fv">'+v.toLocaleString('en-US')+'</span></div>'}).join('');
+  var head=['Phase','Dates','Spend','Link clicks','Cost per click','Landing page views','Signups','Product views','Add to cart','Checkouts','Purchases','Revenue','ROAS'];
+  var row=function(n,d,r){return [n,d,m2(r.spend),r.link_click,r.link_click?m2(r.spend/r.link_click):'–',r.lpv,r.lead,r.view_content,r.add_to_cart,r.checkout,r.purchase,m2(r.purchase_value),r.purchase_value>0?(r.purchase_value/r.spend).toFixed(2)+'x':'–']};
+  var rows=ph.map(function(r){return row(r[0],r[1],r[2])}), tot=row('Total BFCM','Sat Nov 21 to Mon Nov 30',T);
+  $('phaseTable').innerHTML='<thead><tr>'+head.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr></thead><tbody>'+
+    rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>'}).join('')+'</tr>'}).join('')+
+    '<tr class="peak">'+tot.map(function(c){return '<td><strong>'+c+'</strong></td>'}).join('')+'</tr></tbody>';
+  var csv=[head].concat(rows,[tot]).map(function(r){return r.map(function(c){c=String(c);return /[",]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\n');
+  var a=$('csvLink'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download='plant-press-bfcm-2026-by-phase.csv';
+}
+function renderStore(D,tz){
     var S=D.store_activity; if(!S){return}
     var short=function(iso){return new Date(iso+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})};
     $('storeLabel').textContent='Store activity during the campaign · Meta pixel, all sources · '+short(S.since)+' to '+short(S.until);
@@ -339,7 +376,7 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
     $('adsets').innerHTML=AS.length?(
       '<table class="mini"><thead><tr><th>Ad set</th><th>Fri–Sat</th><th>Now</th></tr></thead><tbody>'+
       sorted.map(function(a){var n=N[a.id]||{};return '<tr><td>'+(n.label||a.name)+'</td><td>'+m2(BEFORE)+'</td><td><strong>'+(a.status==='ACTIVE'?m2(a.daily_budget):'Paused')+'</strong></td></tr>'}).join('')+
-      '<tr><td><strong>Total</strong></td><td>'+m2(BEFORE*AS.length)+'</td><td><strong>'+m2(dayBudget)+'</strong></td></tr></tbody></table>'+
+      '<tr><td><strong>Total</strong></td><td>'+m2(BEFORE*AS.length)+'</td><td><strong>'+(live.length?m2(dayBudget):'Off')+'</strong></td></tr></tbody></table>'+
       (D.budget_change_note?'<p>'+D.budget_change_note+'</p>':'')+
       sorted.map(function(a){var n=N[a.id];return n&&n.why?'<p><strong>'+n.label+':</strong> '+n.why+'</p>':''}).join('')+
       (D.adsets_checked_at?'<p class="note" style="margin:0">Budgets read from Meta '+fmtTime(D.adsets_checked_at,tz)+'.</p>':'')
@@ -354,6 +391,7 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
     $('planCard').innerHTML='<strong>Does the plan use the full '+money(budget)+'?</strong> '+money(spent)+' spent + '+money(planTotal)+' still budgeted through Nov 30 = <strong>about '+money(projected)+'</strong>, '+(Math.abs(diff)<5?'right on budget':(diff>0?'about '+money(diff)+' under':'about '+money(-diff)+' over'))+'. Meta can spend a bit over or under on any one day.';
 
     renderStore(D,tz);
+    renderOverall(D,saleOver,spent,budget);
     $('footer').innerHTML='<span>Source: '+D.source+', account time ET. Last pulled '+fmtTime(D.updated_at,tz)+'. Numbers update automatically every hour and whenever a refresh is run. Planned figures are budgets, not results.</span>';
   }
 
