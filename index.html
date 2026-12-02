@@ -155,6 +155,13 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
     </div>
   </section>
 
+  <section class="card" id="why" hidden style="border:2px solid var(--accent);background:var(--accent-soft)">
+    <div class="label" style="color:var(--accent)">Your questions, answered</div>
+    <h2 style="margin:2px 0 10px">Why weren't there <em>more purchases?</em></h2>
+    <ol id="whyList" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:.98rem"></ol>
+    <p style="margin:14px 0 0;font-size:.95rem"><strong>What we need from you:</strong> Shopify orders placed with the early access code and with GOODMOOD20. That's the real sales number, and Meta only sees part of it.</p>
+  </section>
+
   <section class="card" id="overall" hidden>
     <div class="label">BFCM overall · Sat Nov 21 to Mon Nov 30</div>
     <h2 style="margin:2px 0 6px">The whole campaign, <em>all three phases together</em></h2>
@@ -250,11 +257,7 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
     <div class="card" style="margin-top:12px;border-left:4px solid var(--accent)" id="planCard"></div>
   </section>
 
-  <section class="explain">
-    <div class="card"><div class="label">What we need from you</div><p id="needTxt">The number of orders placed with the early access code so far (from Shopify). Meta only sees some of these, because most buyers come back through the email.</p></div>
-    <div class="card"><div class="label">What happens next</div><p id="nextTxt">The flash sale ads run through Cyber Monday and stop Mon Nov 30 at 11:59 PM ET. Anyone who already bought with the early access code is left out of them.</p></div>
-    <div class="card"><div class="label">How we'll judge it</div><p>Phases 1 and 2: cost per signup and early access orders. Phase 3: purchases and return on ad spend.</p></div>
-  </section>
+<!-- explain cards removed 2026-12-02 -->
 
   <footer id="footer"></footer>
 </div>
@@ -290,10 +293,16 @@ footer{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;ga
     document.querySelector('section.budget').style.display='none';
     $('daily').closest('section').hidden=true;
     $('lead').innerHTML='Final results for the BFCM campaigns only: signups (Nov 21 to 22), early access 30% off (Nov 23 to 26) and the 20% flash sale with GOODMOOD20 (Nov 27 to 30). Evergreen ads are left out.';
-    $('nextTxt').textContent='BFCM is over and all the BFCM ads are off. People who signed up or added to cart can be retargeted in December.';
-    $('needTxt').textContent='Shopify orders placed with the early access code and with GOODMOOD20, so we can see the full sales number. Meta only sees part of it.';
   }
   $('overall').hidden=false;
+  var S2=D.store_activity, P3=P.p3;
+  if(saleOver){$('why').hidden=false;
+  $('whyList').innerHTML=[
+   '<strong>People were interested, they stopped at cart and checkout.</strong> The flash sale ads brought '+P3.lpv+' people to the product page, but only '+P3.add_to_cart+' added to cart, '+P3.checkout+' started checkout and '+P3.purchase+' bought. The early access ads also got clicks for under $1 each and '+T.lead+' signups at '+m2((P.p1.spend+P.p2.spend)/Math.max(1,T.lead))+' each, so getting attention wasn\'t the problem.',
+   '<strong>The offer asked new people to commit to a subscription.</strong> Both discounts only applied to a subscription, so someone who had never tried the drink had to sign up for monthly deliveries to get the deal. One-time orders didn\'t get the code, and the variety pack, the easy way to try every flavor, was sold out.',
+   '<strong>Meta only counts the sales it can link to an ad.</strong> The ads got credit for '+T.purchase+' purchases'+(S2?', but Events Manager logged <strong>'+S2.totals.purchase+' purchase events</strong> on the store over the same days':'')+'. Early access buyers got their code by email or SMS, and Meta doesn\'t credit those orders to the ads. Some events may be the same order logged twice, so the Shopify order count is the number to use.',
+   '<strong>It\'s a pattern we\'ve seen on this account before.</strong> Few purchases come through the ads, so Meta has little data to learn who buys, and a 4-day sale doesn\'t give it enough time to find buyers.'
+  ].map(function(x){return '<li>'+x+'</li>'}).join('');}
   $('overallLead').innerHTML=m2(T.spend)+' spent on the BFCM campaigns over 10 days, Sat Nov 21 to Mon Nov 30.';
   var cell=function(v,d,hl){return '<div class="stat"><div class="v"'+(hl?' style="color:var(--accent)"':'')+'>'+v+'</div><div class="d">'+d+'</div></div>'};
   $('overallStats').innerHTML=cell(m2(T.spend),'BFCM ad spend')+cell(T.link_click.toLocaleString('en-US'),'link clicks · '+m2(T.spend/Math.max(1,T.link_click))+' each')+cell(T.lead,'signups · '+m2((P.p1.spend+P.p2.spend)/Math.max(1,T.lead))+' each')+cell(T.add_to_cart,'add to carts')+
